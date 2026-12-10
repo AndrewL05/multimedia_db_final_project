@@ -9,9 +9,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+from typing import Mapping
 
 from ..budget import Budget
 from ..graph import EXACT_COMPAT, Compat, QueryGraph, SceneGraph
+from ..scoring.overlap import Feature
+from .assign import max_assignment
 from .exact import order_variables
 
 
@@ -113,3 +116,31 @@ def edit_cost(
 
     search(0, 0)
     return CostResult(best_cost, best_mapping, best_satisfied, complete=not interrupted)
+
+
+def lower_bound(
+    q: QueryGraph,
+    label_counts: Mapping[str, int],
+    features: Mapping[Feature, int],
+    compat: Compat = EXACT_COMPAT,
+) -> int:
+    """Cheap lower bound on edit_cost from a photo's label counts and relation features.
+
+    Counts query variables that cannot be matched one-to-one to compatible photo labels,
+    plus query edges for which the photo has no compatible feature at all. Both are lost
+    in every mapping, so the sum never exceeds the true cost.
+    """
+    label_of = {v.var: v.label for v in q.vertices}
+    options = [[l for l in label_counts if compat.label_ok(v.label, l)] for v in q.vertices]
+    unmapped = len(q.vertices) - max_assignment(options, label_counts)
+    present = [f for f, n in features.items() if n > 0]
+    missing = sum(
+        not any(
+            compat.label_ok(label_of[e.src], f[0])
+            and compat.pred_ok(e.predicate, f[1])
+            and compat.label_ok(label_of[e.dst], f[2])
+            for f in present
+        )
+        for e in q.edges
+    )
+    return unmapped + missing

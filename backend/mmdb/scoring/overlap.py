@@ -5,6 +5,7 @@ from collections import Counter
 from typing import Mapping
 
 from ..graph import EXACT_COMPAT, Compat, QueryGraph, SceneGraph
+from ..matching.assign import max_assignment
 
 Feature = tuple[str, str, str]  # (subject label, predicate, object label)
 
@@ -28,31 +29,13 @@ def relation_overlap(
     wanted = [(label[e.src], e.predicate, label[e.dst]) for e in q.edges]
     if not wanted:
         return 0.0
-    cap = {f: min(n, len(wanted)) for f, n in features.items() if n > 0}
+    present = [f for f, n in features.items() if n > 0]
     options = [
         [
             f
-            for f in cap
+            for f in present
             if compat.label_ok(sl, f[0]) and compat.pred_ok(p, f[1]) and compat.label_ok(ol, f[2])
         ]
         for sl, p, ol in wanted
     ]
-    holders: dict[Feature, list[int]] = {f: [] for f in cap}
-
-    def place(i: int, seen: set[Feature]) -> bool:
-        for f in options[i]:
-            if f in seen:
-                continue
-            seen.add(f)
-            if len(holders[f]) < cap[f]:
-                holders[f].append(i)
-                return True
-            for j in holders[f]:
-                if place(j, seen):
-                    holders[f].remove(j)
-                    holders[f].append(i)
-                    return True
-        return False
-
-    matched = sum(place(i, set()) for i in range(len(wanted)))
-    return matched / len(wanted)
+    return max_assignment(options, features) / len(wanted)
