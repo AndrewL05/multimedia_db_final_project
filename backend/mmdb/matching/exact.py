@@ -19,7 +19,7 @@ class ExactOutcome:
     mapping: dict[str, int] | None
 
 
-def _order(q: QueryGraph, candidates: dict[str, list[int]]) -> list[str]:
+def order_variables(q: QueryGraph, candidates: dict[str, list[int]]) -> list[str]:
     """Fewest candidates first, then variables linked to those already chosen."""
     remaining = {v.var for v in q.vertices}
     linked: dict[str, set[str]] = {v: set() for v in remaining}
@@ -57,7 +57,7 @@ def find_exact(
     for r in s.relations:
         predicates[(r.src, r.dst)].append(r.predicate)
 
-    order = _order(q, candidates)
+    order = order_variables(q, candidates)
     position = {var: i for i, var in enumerate(order)}
     # Edges become checkable at the later of their two variables.
     checks: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
