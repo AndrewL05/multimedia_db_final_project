@@ -1,0 +1,5 @@
+[
+ {"image_id": 1, "url": "https://example.test/1.jpg", "width": 800, "height": 600},
+ {"image_id": 2, "url": "https://example.test/2.jpg", "width": 640, "height": 480},
+ {"image_id": 3, "url": "https://example.test/3.jpg", "width": 500, "height": 375}
+]
