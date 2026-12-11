@@ -1,0 +1,259 @@
+[
+ {
+  "id": "q01",
+  "text": "person riding horse",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "h",
+     "label": "horse"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "riding",
+     "dst": "h"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q02",
+  "text": "person holding umbrella",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "u",
+     "label": "umbrella"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "holding",
+     "dst": "u"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q03",
+  "text": "person in car and that car on road",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "c",
+     "label": "car"
+    },
+    {
+     "var": "r",
+     "label": "road"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "in",
+     "dst": "c"
+    },
+    {
+     "src": "c",
+     "predicate": "on",
+     "dst": "r"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q04",
+  "text": "car on street",
+  "query": {
+   "vertices": [
+    {
+     "var": "c",
+     "label": "car"
+    },
+    {
+     "var": "s",
+     "label": "street"
+    }
+   ],
+   "edges": [
+    {
+     "src": "c",
+     "predicate": "on",
+     "dst": "s"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q05",
+  "text": "dog on bench",
+  "query": {
+   "vertices": [
+    {
+     "var": "d",
+     "label": "dog"
+    },
+    {
+     "var": "b",
+     "label": "bench"
+    }
+   ],
+   "edges": [
+    {
+     "src": "d",
+     "predicate": "on",
+     "dst": "b"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q06",
+  "text": "person wearing hat",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "h",
+     "label": "hat"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "wearing",
+     "dst": "h"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q07",
+  "text": "cat on table",
+  "query": {
+   "vertices": [
+    {
+     "var": "c",
+     "label": "cat"
+    },
+    {
+     "var": "t",
+     "label": "table"
+    }
+   ],
+   "edges": [
+    {
+     "src": "c",
+     "predicate": "on",
+     "dst": "t"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q08",
+  "text": "person next to person",
+  "query": {
+   "vertices": [
+    {
+     "var": "a",
+     "label": "person"
+    },
+    {
+     "var": "b",
+     "label": "person"
+    }
+   ],
+   "edges": [
+    {
+     "src": "a",
+     "predicate": "next to",
+     "dst": "b"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q09",
+  "text": "person riding horse and that horse on beach",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "h",
+     "label": "horse"
+    },
+    {
+     "var": "b",
+     "label": "beach"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "riding",
+     "dst": "h"
+    },
+    {
+     "src": "h",
+     "predicate": "on",
+     "dst": "b"
+    }
+   ]
+  }
+ },
+ {
+  "id": "q10",
+  "text": "person sitting on bench and that bench next to tree",
+  "query": {
+   "vertices": [
+    {
+     "var": "p",
+     "label": "person"
+    },
+    {
+     "var": "b",
+     "label": "bench"
+    },
+    {
+     "var": "t",
+     "label": "tree"
+    }
+   ],
+   "edges": [
+    {
+     "src": "p",
+     "predicate": "sitting on",
+     "dst": "b"
+    },
+    {
+     "src": "b",
+     "predicate": "next to",
+     "dst": "t"
+    }
+   ]
+  }
+ }
+]
