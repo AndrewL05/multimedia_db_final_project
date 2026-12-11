@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/literata';
+@import '@fontsource-variable/literata/wght-italic.css';
+
+@theme {
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Literata Variable', ui-serif, Georgia, serif;
+
+  /* Admiralty chart: deep water, shallows, navy shell, one magenta overprint. */
+  --color-ink: #11242c;
+  --color-ink-soft: #3c5560;
+  --color-navy: #0f3a4a;
+  --color-navy-deep: #0a2833;
+  --color-deep: #f1f7f8;
+  --color-shallow: #dcecef;
+  --color-shallow-edge: #b4d0d7;
+  --color-line: #c8dde2;
+  --color-mark: #a3206f;
+  --color-mark-deep: #861a5c;
+  --color-mark-tint: #f6e1ee;
+  --color-buff: #eadca8;
+  --color-buff-ink: #4a3d0c;
+  --color-fault: #9a2a14;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5rem;
+
+  --shadow-raised: 0 1px 0 rgb(15 58 74 / 0.05), 0 2px 6px -1px rgb(15 58 74 / 0.1), 0 8px 18px -8px rgb(15 58 74 / 0.18);
+  --shadow-floating: 0 2px 4px rgb(15 58 74 / 0.08), 0 14px 28px -10px rgb(15 58 74 / 0.32), 0 30px 50px -24px rgb(163 32 111 / 0.14);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-deep);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(60rem 40rem at 90% -10%, rgb(180 208 215 / 0.45), transparent 70%),
+      radial-gradient(48rem 36rem at -10% 40%, rgb(220 236 239 / 0.7), transparent 70%),
+      var(--color-deep);
+  }
+  ::selection {
+    background: var(--color-mark);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mark);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input {
+    caret-color: var(--color-mark);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-label {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+  }
+}
+
+/* Soundings: faint contour lines in the header, the one piece of chart texture. */
+.contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='120' viewBox='0 0 480 120'%3E%3Cg fill='none' stroke='%23b4d0d7' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M-10 30 C60 -10 120 70 200 30 S350 -10 490 40'/%3E%3Cpath d='M-10 52 C60 12 120 92 200 52 S350 12 490 62'/%3E%3Cpath d='M-10 74 C60 34 120 114 200 74 S350 34 490 84'/%3E%3Cpath d='M-10 96 C60 56 120 136 200 96 S350 56 490 106'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 480px 120px;
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.rise {
+  animation: rise 220ms var(--ease-out-expo) both;
+}
+.sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: sweep 1.4s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .sweep::after {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
