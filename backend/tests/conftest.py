@@ -37,12 +37,17 @@ SCENES = [
 
 
 @pytest.fixture(scope="session")
-def store(tmp_path_factory):
+def db_path(tmp_path_factory):
     root = tmp_path_factory.mktemp("store")
     for name, k in (("image_data", 0), ("objects", 1), ("relationships", 2)):
         (root / f"{name}.json").write_text(json.dumps([s[k] for s in SCENES]), encoding="utf-8")
     db = root / "t.sqlite"
     build(root, db, 0.8)
-    s = IndexStore(db)
+    return db
+
+
+@pytest.fixture(scope="session")
+def store(db_path):
+    s = IndexStore(db_path)
     yield s
     s.close()
