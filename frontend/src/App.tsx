@@ -1,11 +1,14 @@
 import { AlertCircle, ArrowDown, Pencil, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, search, stats } from './api'
+import { Chain } from './components/Chain'
+import { CompareView } from './components/CompareView'
 import { DetailView } from './components/DetailView'
 import { EmptyState } from './components/EmptyState'
 import { IncompleteNotice } from './components/IncompleteNotice'
 import { MeasureSelect } from './components/MeasureSelect'
 import { QueryBuilder } from './components/QueryBuilder'
+import { UnknownWordFix } from './components/UnknownWordFix'
 import { ResultGrid, SkeletonGrid } from './components/ResultGrid'
 import type { Example } from './examples'
 import { MEASURE_INFO } from './measures'
@@ -15,6 +18,7 @@ import type { Measure, Metrics, QueryPayload, ResultRow, Row } from './types'
 const PAGE = 24
 const MAX_RESULTS = 1000
 
+type View = 'ranked' | 'compare'
 type Phase = 'idle' | 'loading' | 'done' | 'error'
 
 interface Run {
@@ -39,6 +43,7 @@ export default function App() {
   const [moreBusy, setMoreBusy] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
   const [showBuilder, setShowBuilder] = useState(true)
+  const [view, setView] = useState<View>('ranked')
   const [photoCount, setPhotoCount] = useState<number | null>(null)
   const ticket = useRef(0)
   const resultsTop = useRef<HTMLDivElement>(null)
@@ -52,6 +57,7 @@ export default function App() {
     setError(null)
     setOpen(null)
     setShowBuilder(false)
+    setView('ranked')
     try {
       const res = await search(payload, useMeasure, 0, PAGE)
       if (mine !== ticket.current) return
@@ -163,6 +169,9 @@ export default function App() {
         <div className={`lg:sticky lg:top-4 ${phase === 'idle' ? 'order-2 lg:order-none' : ''}`}>
           {!showBuilder && run && (
             <div className="rounded-xl border border-shallow-edge bg-shallow/70 p-3 shadow-raised lg:hidden">
+              <div className="mb-3 overflow-x-auto pb-1">
+                <Chain rows={rows} />
+              </div>
               <MeasureSelect value={measure} onChange={changeMeasure} compact />
               <button
                 type="button"
@@ -227,7 +236,34 @@ export default function App() {
                 />
               ) : null}
 
-              <div hidden={detail !== null} className="space-y-4">
+              {detail === null && run.warnings.length === 0 && run.results.length > 0 && (
+                <div role="tablist" aria-label="Result views" className="mb-4 flex gap-6 border-b border-line">
+                  {([['ranked', 'Ranked results'], ['compare', 'Compare measures']] as const).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      id={`tab-${id}`}
+                      aria-selected={view === id}
+                      aria-controls={`panel-${id}`}
+                      onClick={() => setView(id)}
+                      className={`-mb-px min-h-11 border-b-2 px-0.5 text-sm transition-colors ${
+                        view === id ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-ink-soft hover:text-ink'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {detail === null && view === 'compare' && run.warnings.length === 0 && (
+                <div role="tabpanel" id="panel-compare" aria-labelledby="tab-compare">
+                  <CompareView payload={run.payload} />
+                </div>
+              )}
+
+              <div hidden={detail !== null || view === 'compare'} id="panel-ranked" role="tabpanel" aria-labelledby="tab-ranked" className="space-y-4">
                 <div>
                   <h2 className="text-xl font-semibold leading-snug">
                     {run.results.length === 0 ? 'No photos to show' : edgeTexts.join(', ')}
@@ -267,7 +303,21 @@ export default function App() {
                         <li key={w}>{w.charAt(0).toUpperCase() + w.slice(1)}</li>
                       ))}
                     </ul>
-                    <p className="mt-1">Pick a word from the suggestions in the query builder.</p>
+                    <UnknownWordFix
+                      warnings={run.warnings}
+                      onFix={(from, to) => {
+                        const swap = (e: Row['src']) =>
+                          e && e.label === from ? { var: e.var.replace(from, to), label: to } : e
+                        const next = rows.map((r) => ({
+                          ...r,
+                          src: swap(r.src),
+                          dst: swap(r.dst),
+                          predicate: r.predicate.trim().toLowerCase() === from ? to : r.predicate,
+                        }))
+                        setRows(next)
+                        void execute(next, measure)
+                      }}
+                    />
                     </div>
                   </div>
                 )}
