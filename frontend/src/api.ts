@@ -1,4 +1,4 @@
-import type { Measure, QueryPayload, SearchResponse } from './types'
+import type { CompareResponse, Measure, QueryPayload, SearchResponse } from './types'
 
 export class ApiError extends Error {
   code: string
@@ -40,6 +40,15 @@ export function search(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, measure, offset, limit }),
+    signal,
+  })
+}
+
+export function compare(query: QueryPayload, limit: number, signal?: AbortSignal): Promise<CompareResponse> {
+  return request('/api/compare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, limit }),
     signal,
   })
 }
