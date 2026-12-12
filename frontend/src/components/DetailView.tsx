@@ -4,6 +4,8 @@ import { bearing } from '../geometry'
 import { MEASURE_INFO, scoreText } from '../measures'
 import { displayName, payloadEdges } from '../query'
 import type { Measure, QueryPayload, ResultRow } from '../types'
+import { hueOf } from '../hue'
+import { HueChip } from './HueChip'
 import { PhotoFrame } from './PhotoFrame'
 import { STATUS_MEANING, StatusBadge } from './StatusBadge'
 
@@ -25,6 +27,11 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
   const satisfied = new Set(result.satisfied)
   const found = new Map(result.matches.map((m) => [m.var, m]))
   const unit = Math.max(w, h) / 100
+  const hue = (key: string) => hueOf(payload.vertices, key)
+  const nameOf = (key: string) => {
+    const v = payload.vertices.find((x) => x.var === key)
+    return v ? displayName(v, payload.vertices) : key
+  }
 
   useEffect(() => {
     heading.current?.focus()
@@ -116,14 +123,14 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                       y={m.box[1]}
                       width={m.box[2]}
                       height={m.box[3]}
-                      fill="rgb(163 32 111 / 0.1)"
-                      stroke="#a3206f"
-                      strokeWidth={2}
+                      fill="none"
+                      stroke={hue(m.var).solid}
+                      strokeWidth={3}
                       opacity={touched.size === 0 || touched.has(m.var) ? 1 : 0.45}
                       vectorEffect="non-scaling-stroke"
                     />
                   ))}
-                  {lines.map(({ i, line }) => (
+                  {lines.map(({ i, e, line }) => (
                     <g key={i}>
                       <line
                         x1={line.from.x}
@@ -141,7 +148,7 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                         y1={line.from.y}
                         x2={line.to.x}
                         y2={line.to.y}
-                        stroke="#a3206f"
+                        stroke="#11242c"
                         strokeWidth={2.5}
                         strokeLinecap="round"
                         vectorEffect="non-scaling-stroke"
@@ -152,7 +159,7 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                           cy={line.to.y}
                           r={unit * 1.5}
                           fill="none"
-                          stroke="#a3206f"
+                          stroke={hue(e.dst).solid}
                           strokeWidth={2}
                           strokeDasharray="4 3"
                           vectorEffect="non-scaling-stroke"
@@ -162,14 +169,14 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                         cx={line.from.x}
                         cy={line.from.y}
                         r={unit * 0.75}
-                        fill="#a3206f"
+                        fill={hue(e.src).solid}
                         stroke="white"
                         strokeWidth={1.5}
                         vectorEffect="non-scaling-stroke"
                       />
                       <polygon
                         points={line.head.map((p) => `${p.x},${p.y}`).join(' ')}
-                        fill="#a3206f"
+                        fill="#11242c"
                         stroke="white"
                         strokeWidth={1.5}
                         strokeLinejoin="round"
@@ -181,20 +188,22 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                 {result.matches.map((m) => (
                   <span
                     key={m.var}
-                    className="chart-label pointer-events-none absolute max-w-[60%] truncate rounded-sm bg-navy px-1.5 py-0.5 text-sm leading-tight text-white shadow-raised"
+                    className="pointer-events-none absolute max-w-[60%] truncate rounded-sm px-1.5 py-0.5 text-sm font-semibold leading-tight shadow-raised"
                     style={{
+                      background: hue(m.var).solid,
+                      color: hue(m.var).onSolid,
                       left: `${(m.box[0] / w) * 100}%`,
                       top: `${(m.box[1] / h) * 100}%`,
                       transform: m.box[1] / h < 0.08 ? 'none' : 'translateY(-100%)',
                     }}
                   >
-                    {m.label}
+                    {hue(m.var).letter} · {m.label}
                   </span>
                 ))}
                 {lines.map(({ i, e, line }) => (
                   <span
                     key={i}
-                    className="chart-label pointer-events-none absolute max-w-[40%] -translate-x-1/2 -translate-y-1/2 truncate rounded-full bg-white px-2 py-0.5 text-sm leading-tight text-mark-deep shadow-raised"
+                    className="chart-label pointer-events-none absolute max-w-[40%] -translate-x-1/2 -translate-y-1/2 truncate rounded-full bg-white px-2 py-0.5 text-sm leading-tight text-ink shadow-raised"
                     style={{ left: `${(line.mid.x / w) * 100}%`, top: `${(line.mid.y / h) * 100}%` }}
                   >
                     {e.predicate}
@@ -236,9 +245,13 @@ export function DetailView({ result, position, total, payload, measure, onBack, 
                       <Minus size={16} strokeWidth={2.5} className="mt-0.5 shrink-0 text-ink-soft" aria-hidden />
                     )}
                     <span>
-                      {e.text}
-                      <span className="text-ink-soft">
-                        {ok ? ', found' : result.status === 'unverified' ? ', not checked' : ', not labelled between these objects'}
+                      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                        <HueChip hue={hue(e.src)}>{nameOf(e.src)}</HueChip>
+                        <i className="chart-label">{e.predicate}</i>
+                        <HueChip hue={hue(e.dst)}>{nameOf(e.dst)}</HueChip>
+                      </span>
+                      <span className="mt-0.5 block text-ink-soft">
+                        {ok ? 'Found' : result.status === 'unverified' ? 'Not checked' : 'Not labelled between these objects'}
                       </span>
                     </span>
                   </li>

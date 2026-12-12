@@ -58,3 +58,5 @@ export interface SearchResponse {
   unexamined: number
   warnings: string[]
 }
+
+export type CompareResponse = Record<Measure, SearchResponse>

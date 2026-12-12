@@ -1,9 +1,11 @@
 import type { Example } from '../examples'
 import { EXAMPLES } from '../examples'
+import { useExampleThumbs } from '../useExampleThumbs'
 import { Chain } from './Chain'
 import { STATUS_LABEL, STATUS_MEANING, StatusBadge } from './StatusBadge'
 
 export function EmptyState({ onExample }: { onExample: (e: Example) => void }) {
+  const thumbs = useExampleThumbs()
   return (
     <section aria-labelledby="start-title" className="rise">
       <h2 id="start-title" className="max-w-xl text-2xl font-semibold leading-snug">
@@ -22,9 +24,27 @@ export function EmptyState({ onExample }: { onExample: (e: Example) => void }) {
               type="button"
               onClick={() => onExample(ex)}
               aria-label={ex.text}
-              className="flex min-h-[4.5rem] w-full items-center rounded-lg border border-shallow-edge bg-white px-4 py-3 text-left shadow-raised transition-[transform,border-color] hover:-translate-y-0.5 hover:border-mark active:translate-y-0 active:scale-[0.99]"
+              className="flex min-h-[4.5rem] w-full items-center gap-3 rounded-lg border border-shallow-edge bg-white px-4 py-3 text-left shadow-raised transition-[transform,border-color] hover:-translate-y-0.5 hover:border-mark active:translate-y-0 active:scale-[0.99]"
             >
-              <Chain rows={ex.rows} />
+              <span
+                aria-hidden
+                className="relative h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-shallow"
+              >
+                {thumbs[ex.text] ? (
+                  <img
+                    src={thumbs[ex.text] as string}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                ) : thumbs[ex.text] === undefined ? (
+                  <span className="sweep absolute inset-0 overflow-hidden" />
+                ) : null}
+              </span>
+              <span className="min-w-0 flex-1">
+                <Chain rows={ex.rows} />
+              </span>
             </button>
           </li>
         ))}
