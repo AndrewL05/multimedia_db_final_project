@@ -41,6 +41,17 @@ class IndexStore:
                 self._all.append(con)
         return con
 
+    def release(self) -> None:
+        """Close the calling thread's connection. Call when a thread is done with the store."""
+        con = getattr(self._local, "con", None)
+        if con is None:
+            return
+        self._local.con = None
+        with self._lock:
+            if con in self._all:
+                self._all.remove(con)
+        con.close()
+
     def close(self) -> None:
         with self._lock:
             for con in self._all:

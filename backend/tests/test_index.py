@@ -59,3 +59,24 @@ def test_image_meta_and_ids_and_stats(store):
 
 def test_large_id_lists_are_chunked(store):
     assert store.norm_sq(list(range(1, 3000)))[1] == 3
+
+
+def test_release_closes_this_threads_connection(store):
+    store.known("label", "car")
+    first = store.con
+    store.release()
+    assert first not in store._all
+    assert store.con is not first
+    store.release()
+    store.release() 
+
+
+def test_api_requests_do_not_accumulate_connections(db_path):
+    from mmdb.api import create_app
+
+    app = create_app(str(db_path))
+    client = app.test_client()
+    for _ in range(5):
+        assert client.get("/api/stats").status_code == 200
+    store = app.view_functions["stats"].__closure__[0].cell_contents
+    assert len(store._all) == 0
