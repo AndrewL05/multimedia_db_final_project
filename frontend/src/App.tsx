@@ -44,6 +44,7 @@ export default function App() {
   const [open, setOpen] = useState<number | null>(null)
   const [showBuilder, setShowBuilder] = useState(true)
   const [view, setView] = useState<View>('ranked')
+  const [compareKey, setCompareKey] = useState<string | null>(null)
   const [photoCount, setPhotoCount] = useState<number | null>(null)
   const ticket = useRef(0)
   const resultsTop = useRef<HTMLDivElement>(null)
@@ -246,7 +247,10 @@ export default function App() {
                       id={`tab-${id}`}
                       aria-selected={view === id}
                       aria-controls={`panel-${id}`}
-                      onClick={() => setView(id)}
+                      onClick={() => {
+                        setView(id)
+                        if (id === 'compare') setCompareKey(JSON.stringify(run.payload))
+                      }}
                       className={`-mb-px min-h-11 border-b-2 px-0.5 text-sm transition-colors ${
                         view === id ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-ink-soft hover:text-ink'
                       }`}
@@ -257,9 +261,15 @@ export default function App() {
                 </div>
               )}
 
-              {detail === null && view === 'compare' && run.warnings.length === 0 && (
-                <div role="tabpanel" id="panel-compare" aria-labelledby="tab-compare">
-                  <CompareView payload={run.payload} />
+              {/* Stays mounted once opened, so switching tabs does not run the three searches again. */}
+              {compareKey === JSON.stringify(run.payload) && run.warnings.length === 0 && (
+                <div
+                  role="tabpanel"
+                  id="panel-compare"
+                  aria-labelledby="tab-compare"
+                  hidden={detail !== null || view !== 'compare'}
+                >
+                  <CompareView key={compareKey} payload={run.payload} />
                 </div>
               )}
 
