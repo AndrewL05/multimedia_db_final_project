@@ -100,6 +100,11 @@ def create_app(db_path: str, static_dir: str | None = None, limits: Limits = Lim
     app = Flask(__name__, static_folder=None)
     store = IndexStore(db_path)
 
+    @app.teardown_request
+    def release_connection(_exc):
+        # The dev server starts a new thread per request; close its connection or they pile up.
+        store.release()
+
     @app.errorhandler(QueryError)
     def query_error(e: QueryError):
         return _error(e.code, e.message, 400)
